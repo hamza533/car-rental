@@ -1,0 +1,54 @@
+# Starts the whole solution: PostgreSQL, the .NET API and the Next.js web app.
+#   docker compose up --build
+# Web app: http://localhost:3000   API docs: http://localhost:5080/scalar
+# Host ports can be changed with WEB_PORT, API_PORT and DB_PORT.
+
+name: car-rental
+
+services:
+  db:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_DB: car_rental
+      POSTGRES_USER: car_rental
+      POSTGRES_PASSWORD: car_rental
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U car_rental -d car_rental"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__CarRental: "Host=db;Port=5432;Database=car_rental;Username=car_rental;Password=car_rental"
+      Database__MigrateOnStartup: "true"
+      Pricing__BaseDailyRate: "500"
+      Pricing__BaseKmPrice: "2.5"
+      # First administrator for local use. Change these before using the system for real.
+      Auth__SeedAdmin__Email: admin@carrental.local
+      Auth__SeedAdmin__Password: Admin123!
+    ports:
+      - "${API_PORT:-5080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    environment:
+      API_URL: http://api:8080
+      # Set to "true" when the web app is served over HTTPS.
+      COOKIE_SECURE: "false"
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- XML doc comments are used for readability, not for a published API reference. -->
+    <NoWarn>$(NoWarn);CS1591;CA1707;CA1848;CA1515;CA1711</NoWarn>
+  </PropertyGroup>
+</Project>
